@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.nowspringboot1.mapper.StudentMapper">
+
+    <resultMap id="StudentMap" type="org.example.nowspringboot1.entities.Student">
+        <id column="StuCode" property="stuCode"/>
+        <result column="StuName" property="stuName"/>
+        <result column="MajorId" property="majorId"/>
+        <result column="StuAge" property="stuAge"/>
+        <result column="Phone" property="phone"/>
+        <result column="role" property="role"/>
+    </resultMap>
+
+    <resultMap id="StudentWithMajorMap" type="org.example.nowspringboot1.entities.Student"
+               extends="StudentMap">
+        <result column="major_name" property="majorName"/>
+    </resultMap>
+
+    <sql id="StudentColumns">
+        s.StuCode, s.StuName, s.MajorId, s.StuAge, s.Phone, s.role
+    </sql>
+
+    <select id="getAllStudents" resultMap="StudentWithMajorMap">
+        select <include refid="StudentColumns"/>, m.major_name
+        from student s
+        left join major m on s.MajorId = m.id
+    </select>
+
+    <select id="queryStudents" resultMap="StudentWithMajorMap">
+        select <include refid="StudentColumns"/>, m.major_name
+        from student s
+        left join major m on s.MajorId = m.id
+        <where>
+            <if test="code != null and code != ''">
+                and s.StuCode = #{code}
+            </if>
+            <if test="name != null and name != ''">
+                and s.StuName like concat('%', #{name}, '%')
+            </if>
+        </where>
+    </select>
+
+    <select id="findByCode" resultMap="StudentWithMajorMap">
+        select <include refid="StudentColumns"/>, m.major_name
+        from student s
+        left join major m on s.MajorId = m.id
+        where s.StuCode = #{stuCode}
+        limit 1
+    </select>
+
+    <insert id="insert" parameterType="org.example.nowspringboot1.entities.Student">
+        insert into student(StuCode, StuName, MajorId, StuAge, Phone, role)
+        values (#{stuCode}, #{stuName}, #{majorId}, #{stuAge}, #{phone}, #{role})
+    </insert>
+
+    <update id="update" parameterType="org.example.nowspringboot1.entities.Student">
+        update student
+        set StuName = #{stuName},
+            MajorId = #{majorId},
+            StuAge  = #{stuAge},
+            Phone   = #{phone},
+            role    = #{role}
+        where StuCode = #{stuCode}
+    </update>
+
+    <delete id="deleteByCode">
+        delete from student where StuCode = #{stuCode}
+    </delete>
+</mapper>

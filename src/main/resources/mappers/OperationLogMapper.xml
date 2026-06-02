@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.nowspringboot1.mapper.OperationLogMapper">
+
+    <resultMap id="OperationLogMap" type="org.example.nowspringboot1.entities.OperationLog">
+        <id column="id" property="id"/>
+        <result column="operator" property="operator"/>
+        <result column="operation" property="operation"/>
+        <result column="method_name" property="methodName"/>
+        <result column="params" property="params"/>
+        <result column="result" property="result"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="org.example.nowspringboot1.entities.OperationLog"
+            useGeneratedKeys="true" keyProperty="id">
+        insert into operation_log(operator, operation, method_name, params, result, create_time)
+        values (#{operator}, #{operation}, #{methodName}, #{params}, #{result}, #{createTime})
+    </insert>
+
+    <select id="findAll" resultMap="OperationLogMap">
+        select * from operation_log order by create_time desc
+    </select>
+</mapper>

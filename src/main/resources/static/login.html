@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>登录</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 520px; margin: 40px auto; }
+        label { display: block; margin-top: 12px; }
+        input { width: 100%; padding: 8px; box-sizing: border-box; }
+        button { margin-top: 16px; padding: 10px 14px; }
+        pre { background:#f6f8fa; padding: 12px; overflow:auto; }
+    </style>
+</head>
+<body>
+<h2>学生登录</h2>
+<p>使用“学号 + 姓名”登录（示例：1001 / 张三）</p>
+
+<label>学号 stuCode</label>
+<input id="stuCode" placeholder="例如 1001" />
+
+<label>姓名 stuName</label>
+<input id="stuName" placeholder="例如 张三" />
+
+<button id="btnLogin">登录</button>
+
+<p><a href="students.html">去学生列表页</a></p>
+
+<h3>响应</h3>
+<pre id="out"></pre>
+
+<script>
+    const out = document.getElementById('out');
+
+    document.getElementById('btnLogin').addEventListener('click', async () => {
+        out.textContent = '';
+        const stuCode = document.getElementById('stuCode').value.trim();
+        const stuName = document.getElementById('stuName').value.trim();
+
+        const resp = await fetch('/rest/my/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ stuCode, stuName })
+        });
+        const json = await resp.json();
+        out.textContent = JSON.stringify(json, null, 2);
+
+        if (json && json.success && json.data && json.data.token) {
+            localStorage.setItem('student_token', json.data.token);
+            localStorage.setItem('student_info', JSON.stringify(json.data.student || {}));
+            location.href = '/students.html';
+        }
+    });
+</script>
+</body>
+</html>
+

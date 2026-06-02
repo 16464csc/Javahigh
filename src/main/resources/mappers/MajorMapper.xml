@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.nowspringboot1.mapper.MajorMapper">
+
+    <resultMap id="MajorMap" type="org.example.nowspringboot1.entities.Major">
+        <id column="id" property="id"/>
+        <result column="major_name" property="majorName"/>
+    </resultMap>
+
+    <sql id="MajorColumns">id, major_name</sql>
+
+    <select id="getAllMajors" resultMap="MajorMap">
+        select <include refid="MajorColumns"/> from major
+    </select>
+
+    <select id="findById" resultMap="MajorMap">
+        select <include refid="MajorColumns"/> from major where id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="org.example.nowspringboot1.entities.Major"
+            useGeneratedKeys="true" keyProperty="id">
+        insert into major(major_name) values (#{majorName})
+    </insert>
+
+    <update id="update" parameterType="org.example.nowspringboot1.entities.Major">
+        update major set major_name = #{majorName} where id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        delete from major where id = #{id}
+    </delete>
+</mapper>

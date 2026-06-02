@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>学生列表</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 900px; margin: 40px auto; }
+        .row { display:flex; gap: 12px; flex-wrap: wrap; }
+        input { padding: 8px; }
+        button { padding: 8px 12px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+        th, td { border: 1px solid #ddd; padding: 8px; }
+        th { background: #f6f8fa; }
+        pre { background:#f6f8fa; padding: 12px; overflow:auto; }
+    </style>
+</head>
+<body>
+<h2>学生管理</h2>
+<p>
+    <a href="login.html">返回登录</a>
+</p>
+
+<div>
+    <strong>当前 token：</strong>
+    <code id="token"></code>
+</div>
+
+<h3>查询</h3>
+<div class="row">
+    <input id="qCode" placeholder="学号 code(精确)" />
+    <input id="qName" placeholder="姓名 name(包含)" />
+    <button id="btnQuery">查询</button>
+</div>
+
+<h3>新增学生</h3>
+<div class="row">
+    <input id="aCode" placeholder="学号 stuCode" />
+    <input id="aName" placeholder="姓名 stuName" />
+    <input id="aAge" type="number" placeholder="年龄 stuAge" />
+    <button id="btnAdd">新增</button>
+</div>
+
+<h3>列表</h3>
+<table>
+    <thead>
+    <tr>
+        <th>学号</th>
+        <th>姓名</th>
+        <th>年龄</th>
+    </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+</table>
+
+<h3>响应</h3>
+<pre id="out"></pre>
+
+<script>
+    const token = localStorage.getItem('student_token');
+    document.getElementById('token').textContent = token || '(无)';
+
+    if (!token) {
+        location.href = '/login.html';
+    }
+
+    const out = document.getElementById('out');
+
+    function render(list) {
+        const tbody = document.getElementById('tbody');
+        tbody.innerHTML = '';
+        (list || []).forEach(s => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td>${s.stuCode || ''}</td><td>${s.stuName || ''}</td><td>${s.stuAge ?? ''}</td>`;
+            tbody.appendChild(tr);
+        });
+    }
+
+    async function query() {
+        const code = document.getElementById('qCode').value.trim();
+        const name = document.getElementById('qName').value.trim();
+        const qs = new URLSearchParams();
+        if (code) qs.set('code', code);
+        if (name) qs.set('name', name);
+
+        const resp = await fetch('/rest/my/students?' + qs.toString(), {
+            headers: { 'X-Token': token }
+        });
+        const json = await resp.json();
+        out.textContent = JSON.stringify(json, null, 2);
+        if (json && json.success) {
+            render(json.data);
+        }
+    }
+
+    async function add() {
+        const stuCode = document.getElementById('aCode').value.trim();
+        const stuName = document.getElementById('aName').value.trim();
+        const stuAge = Number(document.getElementById('aAge').value);
+
+        const resp = await fetch('/rest/my/addStudent', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Token': token
+            },
+            body: JSON.stringify({ stuCode, stuName, stuAge })
+        });
+        const json = await resp.json();
+        out.textContent = JSON.stringify(json, null, 2);
+        if (json && json.success) {
+            await query();
+        }
+    }
+
+    document.getElementById('btnQuery').addEventListener('click', query);
+    document.getElementById('btnAdd').addEventListener('click', add);
+
+    // auto query once
+    query();
+</script>
+</body>
+</html>
+
