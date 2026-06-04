@@ -20,10 +20,14 @@ public class MyRestController {
     @Autowired
     private IStudentService studentService; // 使用接口类型，注入的是动态代理对象
 
+
+
     @RequestMapping(path = "/hello", method = RequestMethod.GET)
     public String hello() {
         return "hello";
     }
+
+
 
     @PostMapping("/login")
     public ApiResult<LoginResponse> login(@RequestBody(required = false) LoginRequest request) {

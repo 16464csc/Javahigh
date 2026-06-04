@@ -11,7 +11,10 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
+//缓存请求体
+
 @Component
+//保证优先级最高，即是最先执行
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class RequestCachingFilter extends OncePerRequestFilter {
 

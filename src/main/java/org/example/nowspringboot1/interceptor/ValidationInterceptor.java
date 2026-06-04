@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 
+//参数校验拦截器  实现自定义注解的规则
+
 @Component
 public class ValidationInterceptor implements HandlerInterceptor {
 

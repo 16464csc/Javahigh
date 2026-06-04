@@ -15,6 +15,8 @@ import org.springframework.web.servlet.HandlerInterceptor;
 import java.lang.reflect.Method;
 import java.time.LocalDateTime;
 
+//操作日志拦截器
+
 @Component
 public class LogOperationInterceptor implements HandlerInterceptor {
 

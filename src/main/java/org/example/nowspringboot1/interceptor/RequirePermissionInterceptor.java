@@ -10,6 +10,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 
+//权限验证拦截器
+
 @Component
 public class RequirePermissionInterceptor implements HandlerInterceptor {
 

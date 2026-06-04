@@ -18,6 +18,7 @@ public class Student {
 
     private String phone;
 
+    //默认是user
     private String role = "user"; // 角色：admin / user
 
     public String getStuCode() { return stuCode; }
